@@ -133,6 +133,26 @@ public class UpdateLogicTest {
         assertFalse(UpdateLogic.shouldOffer(null, "v0.6.5-ac.2"));
     }
 
+    // --- what may be downloaded, and where to
+
+    @Test
+    public void onlyThisProjectsReleaseDownloadsAreAllowed() {
+        assertTrue(UpdateLogic.isAllowedDownloadUrl(BASE + "v0.6.5-ac.3/netbird-v0.6.5-ac.3.apk"));
+        assertFalse(UpdateLogic.isAllowedDownloadUrl("http://github.com/Starzark/android-client-autoconnect/releases/download/v1/a.apk"));
+        assertFalse(UpdateLogic.isAllowedDownloadUrl("https://github.com/other/repo/releases/download/v1/a.apk"));
+        assertFalse(UpdateLogic.isAllowedDownloadUrl("https://github.com.evil.example/Starzark/android-client-autoconnect/releases/download/v1/a.apk"));
+        assertFalse(UpdateLogic.isAllowedDownloadUrl("file:///sdcard/a.apk"));
+        assertFalse(UpdateLogic.isAllowedDownloadUrl(null));
+    }
+
+    @Test
+    public void downloadFileNameNeverCarriesPathCharacters() {
+        assertEquals("update-v0.6.5-ac.3.apk", UpdateLogic.downloadFileName("v0.6.5-ac.3"));
+        assertNull(UpdateLogic.downloadFileName("../../etc/passwd"));
+        assertNull(UpdateLogic.downloadFileName("v0.6.5-ac.3/../x"));
+        assertNull(UpdateLogic.downloadFileName(null));
+    }
+
     // --- verifying the download
 
     @Test

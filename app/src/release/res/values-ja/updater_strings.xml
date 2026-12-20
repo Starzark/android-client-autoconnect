@@ -27,5 +27,7 @@
     <string name="update_notification_title">アップデートがあります：%1$s</string>
     <string name="update_notification_text">「アップデート」をタップするとダウンロードします。</string>
     <string name="update_notification_rejected_title">アップデートを拒否しました</string>
+    <string name="update_notification_ready_title">アップデートの準備ができました：%1$s</string>
+    <string name="update_notification_ready_text">タップしてインストールします。</string>
     <string name="update_footer">アップデートはこのプロジェクトの GitHub リリースから取得されます。インストールする前に、各ファイルがこのアプリの署名証明書と照合されます。アップデートをインストールするとアプリが再起動し、VPN 接続が切断されます。</string>
 </resources>

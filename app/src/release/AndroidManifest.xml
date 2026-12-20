@@ -20,5 +20,14 @@
             android:label="@string/update_title"
             android:launchMode="singleTop"
             android:theme="@style/Theme.NetBird" />
+
+        <!-- The DownloadManager sends this from its own process, so the receiver has to be exported. -->
+        <receiver
+            android:name="io.netbird.client.update.UpdateDownloadReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

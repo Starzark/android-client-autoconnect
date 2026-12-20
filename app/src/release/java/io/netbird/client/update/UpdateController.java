@@ -1,6 +1,9 @@
 package io.netbird.client.update;
 
+import android.app.DownloadManager;
 import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -17,8 +20,10 @@ import java.util.concurrent.Executors;
 import io.netbird.client.R;
 
 /**
- * Holds what the update screen shows and runs the check, download and verification on a worker
- * thread. It lives for the process, so the screen can be rotated or left while a download runs.
+ * Holds what the update screen shows and runs the check, the download and the verification. The APK
+ * is downloaded by the system DownloadManager, so the download survives this process: its id is kept
+ * in {@link UpdatePrefs}, and the result is picked up from the completion broadcast or, at the
+ * latest, when the update screen is opened again.
  */
 final class UpdateController {
 
@@ -31,14 +36,16 @@ final class UpdateController {
     }
 
     private static final UpdateController INSTANCE = new UpdateController();
+    private static final String DOWNLOAD_DIR = "updates";
+    private static final long POLL_MS = 500;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    // shortcut: one thread runs check, download and install in turn; a stalled download delays a check, fine for a manual screen.
+    // shortcut: one thread runs check, verify and install in turn; a long verify delays a check, fine for a manual screen.
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final CopyOnWriteArraySet<Listener> listeners = new CopyOnWriteArraySet<>();
 
     private volatile State state = State.IDLE;
-    private volatile int progress;
+    private volatile int progress = -1;
     private volatile String tag;
     private volatile long sizeBytes;
     private volatile int errorRes;
@@ -70,27 +77,67 @@ final class UpdateController {
     /** @return text for the "%1$s" in the error string, or null */
     String errorDetail() { return errorDetail; }
 
+    /** @return true while at least one update screen is showing */
+    boolean hasListeners() { return !listeners.isEmpty(); }
+
     void addListener(Listener l) { listeners.add(l); }
 
     void removeListener(Listener l) { listeners.remove(l); }
 
     /**
-     * Loads the release found by an earlier check, if it is still newer than the installed app, so
-     * the screen can offer it without asking GitHub again.
+     * Loads what an earlier check found, and what the DownloadManager did since, so the screen can
+     * pick up a running or finished download. An offer that is no longer newer than the installed app
+     * is dropped together with its download.
      *
      * @param context any context
      */
-    synchronized void restore(Context context) {
-        if (state != State.IDLE) return;
-        UpdatePrefs prefs = new UpdatePrefs(context);
-        String offered = prefs.offerTag();
-        if (offered != null && UpdateLogic.isNewer(offered, ApkVerifier.installedVersionName(context))) {
+    void restore(Context context) {
+        Context app = context.getApplicationContext();
+        UpdatePrefs prefs = new UpdatePrefs(app);
+        synchronized (this) {
+            if (state != State.IDLE) return;
+            String offered = prefs.offerTag();
+            if (offered == null || !UpdateLogic.isNewer(offered, ApkVerifier.installedVersionName(app))) {
+                if (offered != null || prefs.downloadId() >= 0) io.execute(() -> discard(app));
+                return;
+            }
             tag = offered;
             sizeBytes = prefs.offerSize();
-            state = State.AVAILABLE;
-        } else if (offered != null) {
-            prefs.clearOffer();
+            if (prefs.downloadId() >= 0) {
+                progress = -1;
+                state = State.DOWNLOADING;
+                io.execute(() -> syncDownload(app));
+            } else {
+                state = State.AVAILABLE;
+            }
         }
+        notifyListeners();
+    }
+
+    /**
+     * Stores the release on offer. A download that belongs to an older offer is removed first, so its
+     * file can never be mistaken for the new one.
+     *
+     * @param context any context
+     * @param newTag the release tag
+     * @param url the APK URL
+     * @param size the APK size in bytes
+     */
+    static void recordOffer(Context context, String newTag, String url, long size) {
+        Context app = context.getApplicationContext();
+        UpdatePrefs prefs = new UpdatePrefs(app);
+        if (!newTag.equals(prefs.offerTag())) INSTANCE.discard(app);
+        prefs.saveOffer(newTag, url, size);
+    }
+
+    /**
+     * Looks at the download again; called when the screen comes back, since polling stops while it is away.
+     *
+     * @param context any context
+     */
+    void refresh(Context context) {
+        Context app = context.getApplicationContext();
+        if (state == State.DOWNLOADING) io.execute(() -> syncDownload(app));
     }
 
     /**
@@ -111,12 +158,13 @@ final class UpdateController {
                 UpdatePrefs prefs = new UpdatePrefs(app);
                 if (UpdateLogic.shouldOffer(release, installed)) {
                     ReleaseInfo.Asset asset = UpdateLogic.selectApk(release);
-                    prefs.saveOffer(release.tag, asset.url, asset.size);
+                    recordOffer(app, release.tag, asset.url, asset.size);
                     tag = release.tag;
                     sizeBytes = asset.size;
-                    set(State.AVAILABLE);
+                    set(prefs.downloadId() >= 0 ? State.DOWNLOADING : State.AVAILABLE);
+                    if (state == State.DOWNLOADING) syncDownload(app);
                 } else {
-                    prefs.clearOffer();
+                    discard(app);
                     set(State.UP_TO_DATE);
                 }
             } catch (IOException | JSONException | RuntimeException e) {
@@ -126,7 +174,8 @@ final class UpdateController {
     }
 
     /**
-     * Downloads the offered release and verifies it. Ends in READY, or in ERROR with the file deleted.
+     * Hands the offered release to the DownloadManager. The result is handled by
+     * {@link #onDownloadComplete} or by polling while the screen is open.
      *
      * @param context any context
      */
@@ -135,37 +184,57 @@ final class UpdateController {
         UpdatePrefs prefs = new UpdatePrefs(app);
         String offeredTag = prefs.offerTag();
         String url = prefs.offerUrl();
-        long size = prefs.offerSize();
+        String name = UpdateLogic.downloadFileName(offeredTag);
         synchronized (this) {
-            if (isBusy() || offeredTag == null || url == null || UpdateLogic.parseVersion(offeredTag) == null) return;
+            if (isBusy() || name == null || !UpdateLogic.isAllowedDownloadUrl(url)) return;
             tag = offeredTag;
-            sizeBytes = size;
-            progress = 0;
+            sizeBytes = prefs.offerSize();
+            progress = -1;
             set(State.DOWNLOADING);
         }
         io.execute(() -> {
-            File dir = new File(app.getCacheDir(), "updates");
-            File done = new File(dir, "update-" + offeredTag + ".apk");
-            File part = new File(dir, "update-" + offeredTag + ".apk.part");
             try {
-                prepareDir(dir, done.getName(), part.getName());
-                if (!done.exists()) {
-                    GitHubClient.download(url, part, userAgent(app), size, (d, total) -> {
-                        progress = total > 0 ? (int) (d * 100 / total) : -1;
-                        notifyListeners();
-                    });
-                    if (!part.renameTo(done)) throw new IOException("Cannot rename " + part);
-                }
-                set(State.VERIFYING);
-                UpdateLogic.Verdict verdict = ApkVerifier.verify(app, done);
-                if (verdict != UpdateLogic.Verdict.OK) {
-                    reject(app, done, verdict);
+                File dir = app.getExternalFilesDir(DOWNLOAD_DIR);
+                if (dir == null) {
+                    fail(R.string.update_error_install, "no storage available");
                     return;
                 }
-                readyFile = done;
-                set(State.READY);
-            } catch (IOException | RuntimeException e) {
+                DownloadManager dm = app.getSystemService(DownloadManager.class);
+                File target = new File(dir, name);
+                long existing = prefs.downloadId();
+                if (existing >= 0 && statusOf(dm, existing) == DownloadManager.STATUS_SUCCESSFUL && target.exists()) {
+                    syncDownload(app);
+                    return;
+                }
+                discard(app);
+                dir.mkdirs();
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url))
+                        .setTitle(app.getString(R.string.app_name) + " " + offeredTag)
+                        .setMimeType("application/vnd.android.package-archive")
+                        .addRequestHeader("User-Agent", userAgent(app))
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                        .setDestinationInExternalFilesDir(app, DOWNLOAD_DIR, name);
+                prefs.setDownloadId(dm.enqueue(request));
+                scheduleSync(app);
+            } catch (RuntimeException e) {
                 fail(R.string.update_error_network, null);
+            }
+        });
+    }
+
+    /**
+     * Called when the DownloadManager says a download finished, also if this process was started for it.
+     *
+     * @param context any context
+     * @param done run when the work is finished, for example to end a goAsync broadcast
+     */
+    void onDownloadComplete(Context context, Runnable done) {
+        Context app = context.getApplicationContext();
+        io.execute(() -> {
+            try {
+                syncDownload(app);
+            } finally {
+                done.run();
             }
         });
     }
@@ -185,7 +254,7 @@ final class UpdateController {
         io.execute(() -> {
             UpdateLogic.Verdict verdict = ApkVerifier.verify(app, file);
             if (verdict != UpdateLogic.Verdict.OK) {
-                reject(app, file, verdict);
+                reject(app, verdict);
                 return;
             }
             try {
@@ -213,24 +282,110 @@ final class UpdateController {
         }
     }
 
-    private void reject(Context app, File file, UpdateLogic.Verdict verdict) {
-        if (!file.delete()) file.deleteOnExit();
-        readyFile = null;
+    /**
+     * Reads the DownloadManager's record of the current download and moves the state along: progress
+     * while it runs, verification when it succeeded, an error when it failed. Runs on the worker thread.
+     */
+    private void syncDownload(Context app) {
+        UpdatePrefs prefs = new UpdatePrefs(app);
+        long id = prefs.downloadId();
+        String offered = prefs.offerTag();
+        String name = UpdateLogic.downloadFileName(offered);
+        File dir = app.getExternalFilesDir(DOWNLOAD_DIR);
+        if (id < 0 || name == null || dir == null) return;
+        tag = offered;
+        sizeBytes = prefs.offerSize();
+
+        DownloadManager dm = app.getSystemService(DownloadManager.class);
+        try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+            if (c == null || !c.moveToFirst()) {
+                prefs.setDownloadId(-1);
+                if (state == State.DOWNLOADING) set(State.AVAILABLE);
+                return;
+            }
+            int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                verifyDownloaded(app, new File(dir, name));
+            } else if (status == DownloadManager.STATUS_FAILED) {
+                discard(app);
+                fail(R.string.update_error_network, null);
+            } else {
+                long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                long sofar = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                if (total <= 0) total = sizeBytes;
+                progress = total > 0 ? (int) (sofar * 100 / total) : -1;
+                if (state != State.DOWNLOADING) state = State.DOWNLOADING;
+                notifyListeners();
+                scheduleSync(app);
+            }
+        } catch (RuntimeException e) {
+            fail(R.string.update_error_network, null);
+        }
+    }
+
+    private void verifyDownloaded(Context app, File file) {
+        synchronized (this) {
+            if (state == State.VERIFYING || state == State.READY || state == State.INSTALLING) return;
+            set(State.VERIFYING);
+        }
+        if (!file.exists()) {
+            discard(app);
+            fail(R.string.update_error_network, null);
+            return;
+        }
+        UpdateLogic.Verdict verdict = ApkVerifier.verify(app, file);
+        if (verdict != UpdateLogic.Verdict.OK) {
+            reject(app, verdict);
+            return;
+        }
+        readyFile = file;
+        set(State.READY);
+        if (!hasListeners()) UpdateNotifier.notifyReady(app, tag);
+    }
+
+    /** Checks on the download again shortly, but only while a screen is there to show the progress. */
+    private void scheduleSync(Context app) {
+        main.postDelayed(() -> {
+            if (state == State.DOWNLOADING && hasListeners()) io.execute(() -> syncDownload(app));
+        }, POLL_MS);
+    }
+
+    /** Deletes the file and the DownloadManager record, then tells the user. */
+    private void reject(Context app, UpdateLogic.Verdict verdict) {
+        discard(app);
         int res = verdict == UpdateLogic.Verdict.NOT_NEWER
                 ? R.string.update_error_not_newer : R.string.update_error_rejected;
         UpdateNotifier.notifyRejected(app, res);
         fail(res, null);
     }
 
-    private void prepareDir(File dir, String keepDone, String keepPart) throws IOException {
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
-        File[] old = dir.listFiles();
-        if (old == null) return;
-        for (File f : old) {
-            if (!f.getName().equals(keepDone) && !f.getName().equals(keepPart) && !f.delete()) {
-                f.deleteOnExit();
+    /** Removes the current download, its file and any leftovers; forgets the id. */
+    private void discard(Context app) {
+        UpdatePrefs prefs = new UpdatePrefs(app);
+        long id = prefs.downloadId();
+        if (id >= 0) {
+            try {
+                app.getSystemService(DownloadManager.class).remove(id);
+            } catch (RuntimeException ignored) {
+                // The record is gone or the provider is unavailable; the files below are removed regardless.
+            }
+            prefs.setDownloadId(-1);
+        }
+        readyFile = null;
+        File dir = app.getExternalFilesDir(DOWNLOAD_DIR);
+        File[] files = dir == null ? null : dir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (!f.delete()) f.deleteOnExit();
             }
         }
+    }
+
+    private int statusOf(DownloadManager dm, long id) {
+        try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+            if (c != null && c.moveToFirst()) return c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+        }
+        return -1;
     }
 
     private boolean isBusy() {

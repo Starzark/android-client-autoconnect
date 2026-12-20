@@ -28,5 +28,7 @@
     <string name="update_notification_title">Update available: %1$s</string>
     <string name="update_notification_text">Tap Update to download it.</string>
     <string name="update_notification_rejected_title">Update rejected</string>
+    <string name="update_notification_ready_title">Update ready: %1$s</string>
+    <string name="update_notification_ready_text">Tap to install it.</string>
     <string name="update_footer">Updates come from this project\'s GitHub releases. Each file is checked against this app\'s signing certificate before it can be installed. Installing an update restarts the app and ends the VPN connection.</string>
 </resources>

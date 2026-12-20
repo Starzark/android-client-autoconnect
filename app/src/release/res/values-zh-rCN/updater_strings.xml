@@ -27,5 +27,7 @@
     <string name="update_notification_title">有可用更新：%1$s</string>
     <string name="update_notification_text">点按“更新”即可下载。</string>
     <string name="update_notification_rejected_title">更新被拒绝</string>
+    <string name="update_notification_ready_title">更新已就绪：%1$s</string>
+    <string name="update_notification_ready_text">点按即可安装。</string>
     <string name="update_footer">更新来自本项目的 GitHub 发布版本。每个文件在安装前都会与此应用的签名证书进行比对。安装更新会重启应用并断开 VPN 连接。</string>
 </resources>

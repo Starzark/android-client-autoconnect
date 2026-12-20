@@ -27,5 +27,7 @@
     <string name="update_notification_title">Frissítés érhető el: %1$s</string>
     <string name="update_notification_text">Koppints a Frissítésre a letöltéshez.</string>
     <string name="update_notification_rejected_title">Frissítés elutasítva</string>
+    <string name="update_notification_ready_title">A frissítés készen áll: %1$s</string>
+    <string name="update_notification_ready_text">Koppints a telepítéshez.</string>
     <string name="update_footer">A frissítések a projekt GitHub-kiadásaiból származnak. Minden fájlt az alkalmazás aláírási tanúsítványával vet össze a rendszer, mielőtt telepíthető lenne. A frissítés telepítése újraindítja az alkalmazást, és megszakítja a VPN-kapcsolatot.</string>
 </resources>

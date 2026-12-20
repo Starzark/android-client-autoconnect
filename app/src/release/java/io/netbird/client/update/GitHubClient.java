@@ -5,11 +5,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -17,9 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The updater's only network code: one GET of this project's latest GitHub release and the download
- * of its APK. GitHub answers the download with a redirect to its own asset storage; that is the one
- * other host a request can reach.
+ * The updater's own network code: one GET of this project's latest GitHub release. The APK itself is
+ * fetched by the system DownloadManager, see {@link UpdateController}.
  */
 final class GitHubClient {
 
@@ -29,15 +25,6 @@ final class GitHubClient {
     private static final int CONNECT_TIMEOUT_MS = 15_000;
     private static final int READ_TIMEOUT_MS = 30_000;
     private static final int MAX_JSON_BYTES = 1 << 20;
-
-    /** Receives download progress. */
-    interface ProgressListener {
-        /**
-         * @param done bytes on disk so far
-         * @param total expected size in bytes, or 0 if unknown
-         */
-        void onProgress(long done, long total);
-    }
 
     private GitHubClient() {
     }
@@ -83,62 +70,6 @@ final class GitHubClient {
         }
         return new ReleaseInfo(o.getString("tag_name"), o.optBoolean("draft", false),
                 o.optBoolean("prerelease", false), assets);
-    }
-
-    /**
-     * Downloads an APK, continuing a partial file if one is there. The URL must lie under
-     * {@link UpdateLogic#DOWNLOAD_PREFIX}, and the connection must still be HTTPS after redirects.
-     *
-     * @param url the asset URL
-     * @param part the file to write to; kept on failure so a retry can resume
-     * @param userAgent value for the User-Agent header
-     * @param expectedSize the size GitHub reported, used for progress and a final length check; 0 skips the check
-     * @param listener progress callback, may be null
-     * @throws IOException on a network error, a refused URL or a wrong final size
-     */
-    static void download(String url, File part, String userAgent, long expectedSize,
-                         ProgressListener listener) throws IOException {
-        if (url == null || !url.startsWith(UpdateLogic.DOWNLOAD_PREFIX)) {
-            throw new IOException("Refusing to download from " + url);
-        }
-        long have = part.exists() ? part.length() : 0;
-        if (expectedSize > 0 && have > expectedSize) {
-            if (!part.delete()) throw new IOException("Cannot reset " + part);
-            have = 0;
-        }
-        HttpURLConnection c = open(url, userAgent);
-        if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
-        try {
-            int code = c.getResponseCode();
-            if (!"https".equals(c.getURL().getProtocol())) throw new IOException("Download left HTTPS");
-            boolean append = code == HttpURLConnection.HTTP_PARTIAL;
-            if (code != HttpURLConnection.HTTP_OK && !append) {
-                if (code == 416 && !part.delete()) throw new IOException("Cannot reset " + part);
-                throw new IOException("Download answered HTTP " + code);
-            }
-            long done = append ? have : 0;
-            try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part, append)) {
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                long lastReport = 0;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                    done += n;
-                    long now = System.currentTimeMillis();
-                    if (listener != null && now - lastReport > 250) {
-                        lastReport = now;
-                        listener.onProgress(done, expectedSize);
-                    }
-                }
-            }
-            if (listener != null) listener.onProgress(done, expectedSize);
-            if (expectedSize > 0 && part.length() != expectedSize) {
-                if (!part.delete()) throw new IOException("Cannot reset " + part);
-                throw new IOException("Downloaded " + part.length() + " bytes, expected " + expectedSize);
-            }
-        } finally {
-            c.disconnect();
-        }
     }
 
     private static HttpURLConnection open(String url, String userAgent) throws IOException {

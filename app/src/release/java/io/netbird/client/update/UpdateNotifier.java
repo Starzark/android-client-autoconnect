@@ -24,6 +24,7 @@ final class UpdateNotifier {
     private static final String CHANNEL = "app_updates";
     private static final int ID_AVAILABLE = 0x7570;
     private static final int ID_REJECTED = 0x7571;
+    private static final int ID_READY = 0x7572;
 
     private UpdateNotifier() {
     }
@@ -46,6 +47,23 @@ final class UpdateNotifier {
                 .setContentIntent(open)
                 .addAction(0, context.getString(R.string.update_action_update), update);
         NotificationManagerCompat.from(context).notify(ID_AVAILABLE, b.build());
+    }
+
+    /**
+     * Tells the user a downloaded and verified update is waiting to be installed.
+     *
+     * @param context any context
+     * @param tag the release tag
+     */
+    static void notifyReady(Context context, String tag) {
+        if (!canNotify(context)) return;
+        PendingIntent open = PendingIntent.getActivity(context, 1,
+                UpdateActivity.intent(context, false), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder b = builder(context)
+                .setContentTitle(context.getString(R.string.update_notification_ready_title, tag))
+                .setContentText(context.getString(R.string.update_notification_ready_text))
+                .setContentIntent(open);
+        NotificationManagerCompat.from(context).notify(ID_READY, b.build());
     }
 
     /**

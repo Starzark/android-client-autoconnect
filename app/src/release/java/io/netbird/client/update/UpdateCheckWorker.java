@@ -35,7 +35,7 @@ public final class UpdateCheckWorker extends Worker {
             ReleaseInfo release = GitHubClient.fetchLatest("NB-AutoConnect/" + ApkVerifier.installedVersionName(context));
             if (UpdateLogic.shouldOffer(release, ApkVerifier.installedVersionName(context))) {
                 ReleaseInfo.Asset asset = UpdateLogic.selectApk(release);
-                prefs.saveOffer(release.tag, asset.url, asset.size);
+                UpdateController.recordOffer(context, release.tag, asset.url, asset.size);
                 if (!release.tag.equals(prefs.notifiedTag())) {
                     UpdateNotifier.notifyAvailable(context, release.tag);
                     prefs.setNotifiedTag(release.tag);

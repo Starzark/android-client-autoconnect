@@ -27,5 +27,7 @@
     <string name="update_notification_title">Mise à jour disponible : %1$s</string>
     <string name="update_notification_text">Appuyez sur Mettre à jour pour la télécharger.</string>
     <string name="update_notification_rejected_title">Mise à jour rejetée</string>
+    <string name="update_notification_ready_title">Mise à jour prête : %1$s</string>
+    <string name="update_notification_ready_text">Appuyez pour l\'installer.</string>
     <string name="update_footer">Les mises à jour proviennent des versions GitHub de ce projet. Chaque fichier est comparé au certificat de signature de cette application avant de pouvoir être installé. L\'installation d\'une mise à jour redémarre l\'application et coupe la connexion VPN.</string>
 </resources>

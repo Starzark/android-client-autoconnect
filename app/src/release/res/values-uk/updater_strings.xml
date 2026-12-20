@@ -27,5 +27,7 @@
     <string name="update_notification_title">Доступне оновлення: %1$s</string>
     <string name="update_notification_text">Натисніть «Оновити», щоб завантажити його.</string>
     <string name="update_notification_rejected_title">Оновлення відхилено</string>
+    <string name="update_notification_ready_title">Оновлення готове: %1$s</string>
+    <string name="update_notification_ready_text">Натисніть, щоб встановити.</string>
     <string name="update_footer">Оновлення беруться з релізів цього проєкту на GitHub. Кожен файл звіряється із сертифікатом підпису цього застосунку, перш ніж його можна встановити. Під час встановлення оновлення застосунок перезапускається, а VPN-з\'єднання розривається.</string>
 </resources>

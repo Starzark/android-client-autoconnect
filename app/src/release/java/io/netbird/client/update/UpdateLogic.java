@@ -23,6 +23,27 @@ final class UpdateLogic {
     }
 
     /**
+     * Tells whether a URL may be downloaded: only HTTPS files under this project's release downloads.
+     *
+     * @param url a download URL, may be null
+     * @return true if the URL starts with {@link #DOWNLOAD_PREFIX}
+     */
+    static boolean isAllowedDownloadUrl(String url) {
+        return url != null && url.startsWith(DOWNLOAD_PREFIX);
+    }
+
+    /**
+     * Names the file a release is downloaded to. Only tags of the known scheme qualify, so the name
+     * can never carry path characters.
+     *
+     * @param tag a release tag
+     * @return the file name, or {@code null} if the tag does not follow the scheme
+     */
+    static String downloadFileName(String tag) {
+        return parseVersion(tag) == null ? null : "update-" + tag.trim() + ".apk";
+    }
+
+    /**
      * Splits a release name such as {@code v0.6.5-ac.2} into its four numbers.
      *
      * @param name a release tag or an installed versionName
@@ -71,7 +92,7 @@ final class UpdateLogic {
         int count = 0;
         for (ReleaseInfo.Asset a : release.assets) {
             if (a.name == null || a.url == null || !a.name.endsWith(".apk")) continue;
-            if (!a.url.startsWith(DOWNLOAD_PREFIX)) continue;
+            if (!isAllowedDownloadUrl(a.url)) continue;
             if (a.name.equals("netbird-" + release.tag + ".apk")) return a;
             only = a;
             count++;

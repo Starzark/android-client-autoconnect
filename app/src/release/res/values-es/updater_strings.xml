@@ -27,5 +27,7 @@
     <string name="update_notification_title">Actualización disponible: %1$s</string>
     <string name="update_notification_text">Toca Actualizar para descargarla.</string>
     <string name="update_notification_rejected_title">Actualización rechazada</string>
+    <string name="update_notification_ready_title">Actualización lista: %1$s</string>
+    <string name="update_notification_ready_text">Toca para instalarla.</string>
     <string name="update_footer">Las actualizaciones proceden de las versiones de GitHub de este proyecto. Cada archivo se comprueba con el certificado de firma de esta app antes de poder instalarse. Al instalar una actualización, la app se reinicia y se corta la conexión VPN.</string>
 </resources>

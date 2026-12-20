@@ -88,6 +88,7 @@ public class UpdateActivity extends AppCompatActivity implements UpdateControlle
     protected void onStart() {
         super.onStart();
         controller.addListener(this);
+        controller.refresh(this);
         render();
     }
 
