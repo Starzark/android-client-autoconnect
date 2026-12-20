@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_unofficial">Inoffizielle Version des NetBird-Android-Clients. Nicht mit NetBird GmbH verbunden und nicht von ihr unterstützt.</string>
+    <string name="about_license"><u>Lizenz (GPLv3)</u></string>
+    <string name="about_source"><u>Quellcode</u></string>
+    <string name="about_privacy_poliy"><u>NetBird-Datenschutzerklärung (für NetBird Cloud)</u></string>
+    <string name="about_rights">© NetBird GmbH (Original-Client) · Änderungen © Starzark</string>
+</resources>

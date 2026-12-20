@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_unofficial">A NetBird Android kliens nem hivatalos változata. Nem áll kapcsolatban a NetBird GmbH-val, és nem is támogatja azt.</string>
+    <string name="about_license"><u>Licenc (GPLv3)</u></string>
+    <string name="about_source"><u>Forráskód</u></string>
+    <string name="about_privacy_poliy"><u>NetBird adatvédelmi szabályzat (a NetBird Cloudhoz)</u></string>
+    <string name="about_rights">© NetBird GmbH (eredeti kliens) · Módosítások © Starzark</string>
+</resources>
