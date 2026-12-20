@@ -1,0 +1,49 @@
+name: release-apk
+
+# Fires on tags such as v0.6.5-ac.1. Upstream's plain v0.x.y tags never match.
+on:
+  push:
+    tags: ['v*-ac.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      NETBIRD_APPLICATION_ID: io.github.starzark.netbird.autoconnect
+      NETBIRD_UPLOAD_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      NETBIRD_UPLOAD_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      NETBIRD_UPLOAD_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Without a keystore the release build would silently come out unsigned.
+      - name: Write keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          test -s "$RUNNER_TEMP/release.keystore" || { echo "::error::KEYSTORE_BASE64 is empty or invalid"; exit 1; }
+          echo "NETBIRD_UPLOAD_STORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      # run_number only grows; renaming this file resets it.
+      - id: build
+        uses: ./.github/actions/build-android
+        with:
+          version_name: ${{ github.ref_name }}
+          version_code: ${{ github.run_number }}
+          build_type: release
+
+      - name: Collect license notices
+        run: cp netbird/LICENSE LICENSE-netbird-BSD3.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.build.outputs.apk_path }}
+            LICENSE
+            LICENSE-netbird-BSD3.txt
