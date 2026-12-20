@@ -15,6 +15,18 @@ With [Obtainium](https://obtainium.imranr.dev/):
 
 It installs **alongside the official NetBird app** (application ID `io.github.starzark.netbird.autoconnect`). It is not an update of the official app, and the two do not share settings or profiles. Only one of them can hold the Android VPN at a time.
 
+## Updates
+
+Release builds can update themselves from this repository's GitHub releases:
+
+- **Daily check.** Once a day, while a network connection is available, the app asks GitHub for the latest release. Drafts and prereleases are ignored. If the release is newer, a notification offers **Update**.
+- **Check for updates** in Settings opens the update screen: check now, download, install, and the switch **Check for updates automatically** (on by default). Turn it off to stop the daily check; the manual check keeps working.
+- **Safety.** The APK is downloaded over HTTPS from this repository's releases by Android's download manager, into the app's own storage, so a download keeps going if you leave the screen and you get a notification when it is ready. Before it can be installed the app checks that it is this app (same package name), signed with the same certificate as the installed copy, and newer. A file that fails is deleted and never installed. Android still asks you to confirm the installation, and may first ask you to allow this app to install apps.
+- **The VPN drops.** Installing an update restarts the app, so an active VPN connection ends. Auto-connect monitoring is re-armed after the update when one of its triggers is on.
+- **Network use.** The updater talks only to `api.github.com` (release check) and GitHub's download servers (the APK). Nothing else.
+
+[Obtainium](https://obtainium.imranr.dev/) keeps working the same way; use either one, not both.
+
 ## Server
 
 The default management server is `https://api.netbird.io`. Change it in the app for a self-hosted server.

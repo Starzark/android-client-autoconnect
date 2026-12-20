@@ -5,4 +5,29 @@
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
         tools:node="remove" />
+
+    <!-- The in-app updater installs the new APK through PackageInstaller. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- ReleaseApplication extends MyApplication and adds the update check. -->
+    <application
+        android:name="io.netbird.client.update.ReleaseApplication"
+        tools:replace="android:name">
+
+        <activity
+            android:name="io.netbird.client.update.UpdateActivity"
+            android:exported="false"
+            android:label="@string/update_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.NetBird" />
+
+        <!-- The DownloadManager sends this from its own process, so the receiver has to be exported. -->
+        <receiver
+            android:name="io.netbird.client.update.UpdateDownloadReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

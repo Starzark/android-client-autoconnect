@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Перевірити оновлення</string>
+    <string name="update_current_version">Встановлена версія: %1$s</string>
+    <string name="update_checking">Перевірка оновлень…</string>
+    <string name="update_up_to_date">У вас остання версія.</string>
+    <string name="update_available">Доступне оновлення: %1$s</string>
+    <string name="update_download_size">Розмір завантаження: %1$d МБ</string>
+    <string name="update_action_update">Оновити</string>
+    <string name="update_action_retry">Спробувати ще раз</string>
+    <string name="update_action_check">Перевірити зараз</string>
+    <string name="update_action_install">Встановити</string>
+    <string name="update_downloading">Завантаження %1$s… %2$d%%</string>
+    <string name="update_verifying">Перевірка завантаженого файлу…</string>
+    <string name="update_ready">Готово до встановлення: %1$s</string>
+    <string name="update_installing">Передача інсталятору Android…</string>
+    <string name="update_auto_check">Перевіряти оновлення автоматично</string>
+    <string name="update_error_network">Не вдалося завантажити з GitHub. Перевірте з\'єднання й повторіть спробу.</string>
+    <string name="update_error_rejected">Завантажений файл не є цим застосунком або підписаний іншим ключем. Його видалено, нічого не встановлено.</string>
+    <string name="update_error_not_newer">Завантажений файл не новіший за встановлену версію. Його видалено, нічого не встановлено.</string>
+    <string name="update_error_install">Не вдалося встановити: %1$s</string>
+    <string name="update_permission_title">Дозволити встановлення оновлень</string>
+    <string name="update_permission_message">Щоб встановити оновлення, Android має дозволити цьому застосунку встановлювати застосунки. На наступному екрані ввімкніть «Дозволити з цього джерела» й поверніться.</string>
+    <string name="update_permission_continue">Продовжити</string>
+    <string name="update_cancel">Скасувати</string>
+    <string name="update_notification_channel">Оновлення застосунку</string>
+    <string name="update_notification_title">Доступне оновлення: %1$s</string>
+    <string name="update_notification_text">Натисніть «Оновити», щоб завантажити його.</string>
+    <string name="update_notification_rejected_title">Оновлення відхилено</string>
+    <string name="update_notification_ready_title">Оновлення готове: %1$s</string>
+    <string name="update_notification_ready_text">Натисніть, щоб встановити.</string>
+    <string name="update_footer">Оновлення беруться з релізів цього проєкту на GitHub. Кожен файл звіряється із сертифікатом підпису цього застосунку, перш ніж його можна встановити. Під час встановлення оновлення застосунок перезапускається, а VPN-з\'єднання розривається.</string>
+</resources>

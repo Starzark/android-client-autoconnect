@@ -83,6 +83,7 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.uiautomator)
     androidTestImplementation(libs.test.rules)
+    releaseImplementation(libs.work.runtime)  // in-app updater (app/src/release)
     implementation(libs.browser)  // Added for CustomTabsIntent
     implementation(libs.zxing)
 

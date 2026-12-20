@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">アップデートを確認</string>
+    <string name="update_current_version">インストール済みのバージョン：%1$s</string>
+    <string name="update_checking">アップデートを確認しています…</string>
+    <string name="update_up_to_date">最新の状態です。</string>
+    <string name="update_available">アップデートがあります：%1$s</string>
+    <string name="update_download_size">ダウンロードサイズ：%1$d MB</string>
+    <string name="update_action_update">アップデート</string>
+    <string name="update_action_retry">再試行</string>
+    <string name="update_action_check">今すぐ確認</string>
+    <string name="update_action_install">インストール</string>
+    <string name="update_downloading">%1$s をダウンロード中… %2$d%%</string>
+    <string name="update_verifying">ダウンロードしたファイルを確認しています…</string>
+    <string name="update_ready">インストールの準備ができました：%1$s</string>
+    <string name="update_installing">Android のインストーラーに引き渡しています…</string>
+    <string name="update_auto_check">アップデートを自動的に確認する</string>
+    <string name="update_error_network">GitHub からダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="update_error_rejected">ダウンロードしたファイルはこのアプリではないか、同じキーで署名されていません。ファイルは削除され、何もインストールされていません。</string>
+    <string name="update_error_not_newer">ダウンロードしたファイルはインストール済みのバージョンより新しくありません。ファイルは削除され、何もインストールされていません。</string>
+    <string name="update_error_install">インストールに失敗しました：%1$s</string>
+    <string name="update_permission_title">アップデートのインストールを許可</string>
+    <string name="update_permission_message">アップデートをインストールするには、このアプリによるアプリのインストールを Android で許可する必要があります。次の画面で「この提供元を許可」をオンにして、戻ってください。</string>
+    <string name="update_permission_continue">続行</string>
+    <string name="update_cancel">キャンセル</string>
+    <string name="update_notification_channel">アプリのアップデート</string>
+    <string name="update_notification_title">アップデートがあります：%1$s</string>
+    <string name="update_notification_text">「アップデート」をタップするとダウンロードします。</string>
+    <string name="update_notification_rejected_title">アップデートを拒否しました</string>
+    <string name="update_notification_ready_title">アップデートの準備ができました：%1$s</string>
+    <string name="update_notification_ready_text">タップしてインストールします。</string>
+    <string name="update_footer">アップデートはこのプロジェクトの GitHub リリースから取得されます。インストールする前に、各ファイルがこのアプリの署名証明書と照合されます。アップデートをインストールするとアプリが再起動し、VPN 接続が切断されます。</string>
+</resources>
