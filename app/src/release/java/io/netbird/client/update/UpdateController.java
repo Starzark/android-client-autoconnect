@@ -3,12 +3,10 @@ package io.netbird.client.update;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.util.Log;
 
 import androidx.annotation.StringRes;
@@ -40,7 +38,6 @@ final class UpdateController {
     }
 
     private static final UpdateController INSTANCE = new UpdateController();
-    private static final String TAG = "NBUpdater";
     private static final String TAG = "NBUpdater";
     private static final String DOWNLOAD_DIR = "updates";
     private static final long POLL_MS = 500;
@@ -229,7 +226,7 @@ final class UpdateController {
                 long id = dm.enqueue(request);
                 prefs.setDownloadId(id);
                 lastLoggedDecile = -1;
-                Log.d(TAG, "download: enqueued id=" + id + " tag=" + offeredTag + " size=" + size + " file=" + name);
+                Log.d(TAG, "download: enqueued id=" + id + " tag=" + offeredTag + " size=" + sizeBytes + " file=" + name);
                 scheduleSync(app);
             } catch (RuntimeException e) {
                 Log.w(TAG, "download: could not start: " + e);
@@ -356,7 +353,7 @@ final class UpdateController {
                 long sofar = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                 if (total <= 0) total = sizeBytes;
                 progress = total > 0 ? (int) (sofar * 100 / total) : -1;
-                if (progress / 10 > lastLoggedDecile) {
+                if (progress >= 0 && progress / 10 > lastLoggedDecile) {
                     lastLoggedDecile = progress / 10;
                     Log.d(TAG, "download: id=" + id + " progress=" + progress + "% (" + sofar + "/" + total + " bytes)");
                 }
