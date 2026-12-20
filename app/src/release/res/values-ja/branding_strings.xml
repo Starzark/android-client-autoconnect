@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fg_notification_channel_name">NB AutoConnect サービス</string>
+    <string name="session_notification_expiring_title">NB AutoConnect セッションの有効期限が近づいています</string>
+    <string name="session_notification_expired_title">NB AutoConnect セッションの有効期限が切れました</string>
+    <string name="auto_connect_consent_notification_text">自動接続するにはNB AutoConnectにVPNの許可が必要です。アプリを開き、接続ボタンをタップして許可の確認画面を表示してください。</string>
+</resources>

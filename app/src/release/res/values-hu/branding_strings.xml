@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fg_notification_channel_name">NB AutoConnect szolgáltatás</string>
+    <string name="session_notification_expiring_title">A NB AutoConnect munkamenet hamarosan lejár</string>
+    <string name="session_notification_expired_title">A NB AutoConnect munkamenet lejárt</string>
+    <string name="auto_connect_consent_notification_text">A NB AutoConnectnek VPN-engedélyre van szüksége az automatikus csatlakozáshoz. Nyisd meg az alkalmazást, és koppints a csatlakozás gombra az engedélykérés megjelenítéséhez.</string>
+</resources>

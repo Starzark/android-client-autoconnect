@@ -2,10 +2,12 @@ package io.netbird.client.update;
 
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.StringRes;
 
@@ -36,6 +38,7 @@ final class UpdateController {
     }
 
     private static final UpdateController INSTANCE = new UpdateController();
+    private static final String TAG = "NBUpdater";
     private static final String DOWNLOAD_DIR = "updates";
     private static final long POLL_MS = 500;
 
@@ -51,6 +54,7 @@ final class UpdateController {
     private volatile int errorRes;
     private volatile String errorDetail;
     private volatile File readyFile;
+    private volatile int lastLoggedDecile = -1;
 
     private UpdateController() {
     }
@@ -156,6 +160,9 @@ final class UpdateController {
                 ReleaseInfo release = GitHubClient.fetchLatest(userAgent(app));
                 String installed = ApkVerifier.installedVersionName(app);
                 UpdatePrefs prefs = new UpdatePrefs(app);
+                Log.d(TAG, "check: latest=" + (release == null ? "none" : release.tag
+                        + (release.prerelease ? " (prerelease)" : "") + (release.draft ? " (draft)" : ""))
+                        + " installed=" + installed + " offer=" + UpdateLogic.shouldOffer(release, installed));
                 if (UpdateLogic.shouldOffer(release, installed)) {
                     ReleaseInfo.Asset asset = UpdateLogic.selectApk(release);
                     recordOffer(app, release.tag, asset.url, asset.size);
@@ -168,6 +175,7 @@ final class UpdateController {
                     set(State.UP_TO_DATE);
                 }
             } catch (IOException | JSONException | RuntimeException e) {
+                Log.w(TAG, "check failed: " + e);
                 fail(R.string.update_error_network, null);
             }
         });
@@ -203,6 +211,7 @@ final class UpdateController {
                 File target = new File(dir, name);
                 long existing = prefs.downloadId();
                 if (existing >= 0 && statusOf(dm, existing) == DownloadManager.STATUS_SUCCESSFUL && target.exists()) {
+                    Log.d(TAG, "download: id=" + existing + " already finished, verifying");
                     syncDownload(app);
                     return;
                 }
@@ -214,9 +223,13 @@ final class UpdateController {
                         .addRequestHeader("User-Agent", userAgent(app))
                         .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
                         .setDestinationInExternalFilesDir(app, DOWNLOAD_DIR, name);
-                prefs.setDownloadId(dm.enqueue(request));
+                long id = dm.enqueue(request);
+                prefs.setDownloadId(id);
+                lastLoggedDecile = -1;
+                Log.d(TAG, "download: enqueued id=" + id + " tag=" + offeredTag + " size=" + sizeBytes + " file=" + name);
                 scheduleSync(app);
             } catch (RuntimeException e) {
+                Log.w(TAG, "download: could not start: " + e);
                 fail(R.string.update_error_network, null);
             }
         });
@@ -260,25 +273,47 @@ final class UpdateController {
             try {
                 UpdateInstaller.commit(app, file);
             } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "install: session failed: " + e);
                 fail(R.string.update_error_install, e.getMessage());
             }
         });
     }
 
     /**
-     * Applies the outcome the system installer reported for the session.
+     * Applies a status the system installer reported for the session this process started. A status
+     * that arrives while no install is running here, for example the success message that reaches the
+     * new process after the app was replaced, is logged and ignored and never opens any screen.
      *
+     * @param app the application context
      * @param status a {@code PackageInstaller.STATUS_*} value
      * @param message the installer's message, may be null
-     * @param userCancelled whether the user declined the confirmation
+     * @param confirm the system's confirmation screen for {@code STATUS_PENDING_USER_ACTION}, may be null
      */
-    void onInstallResult(int status, String message, boolean userCancelled) {
-        if (userCancelled) {
-            set(readyFile != null && readyFile.exists() ? State.READY : State.IDLE);
-        } else if (status == android.content.pm.PackageInstaller.STATUS_SUCCESS) {
-            set(State.UP_TO_DATE);
-        } else {
-            fail(R.string.update_error_install, message);
+    void onInstallStatus(Context app, int status, String message, Intent confirm) {
+        if (state != State.INSTALLING) {
+            Log.d(TAG, "install status " + status + " ignored: no install in progress in this process");
+            return;
+        }
+        switch (status) {
+            case android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION:
+                if (confirm == null) {
+                    fail(R.string.update_error_install, message);
+                } else if (hasListeners()) {
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    app.startActivity(confirm);
+                } else {
+                    UpdateNotifier.notifyConfirm(app, tag, confirm);
+                }
+                break;
+            case android.content.pm.PackageInstaller.STATUS_SUCCESS:
+                set(State.UP_TO_DATE);
+                break;
+            case android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED:
+                set(readyFile != null && readyFile.exists() ? State.READY : State.IDLE);
+                break;
+            default:
+                fail(R.string.update_error_install, message);
+                break;
         }
     }
 
@@ -299,14 +334,18 @@ final class UpdateController {
         DownloadManager dm = app.getSystemService(DownloadManager.class);
         try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
             if (c == null || !c.moveToFirst()) {
+                Log.d(TAG, "download: id=" + id + " is gone from the DownloadManager");
                 prefs.setDownloadId(-1);
                 if (state == State.DOWNLOADING) set(State.AVAILABLE);
                 return;
             }
             int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
             if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                Log.d(TAG, "download: id=" + id + " completed, status=SUCCESSFUL");
                 verifyDownloaded(app, new File(dir, name));
             } else if (status == DownloadManager.STATUS_FAILED) {
+                Log.w(TAG, "download: id=" + id + " completed, status=FAILED reason="
+                        + c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)));
                 discard(app);
                 fail(R.string.update_error_network, null);
             } else {
@@ -314,11 +353,16 @@ final class UpdateController {
                 long sofar = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                 if (total <= 0) total = sizeBytes;
                 progress = total > 0 ? (int) (sofar * 100 / total) : -1;
+                if (progress >= 0 && progress / 10 > lastLoggedDecile) {
+                    lastLoggedDecile = progress / 10;
+                    Log.d(TAG, "download: id=" + id + " progress=" + progress + "% (" + sofar + "/" + total + " bytes)");
+                }
                 if (state != State.DOWNLOADING) state = State.DOWNLOADING;
                 notifyListeners();
                 scheduleSync(app);
             }
         } catch (RuntimeException e) {
+            Log.w(TAG, "download: sync failed: " + e);
             fail(R.string.update_error_network, null);
         }
     }
@@ -329,6 +373,7 @@ final class UpdateController {
             set(State.VERIFYING);
         }
         if (!file.exists()) {
+            Log.w(TAG, "verify: downloaded file is missing");
             discard(app);
             fail(R.string.update_error_network, null);
             return;
@@ -338,6 +383,7 @@ final class UpdateController {
             reject(app, verdict);
             return;
         }
+        Log.d(TAG, "verify: OK, ready to install " + tag);
         readyFile = file;
         set(State.READY);
         if (!hasListeners()) UpdateNotifier.notifyReady(app, tag);
@@ -352,6 +398,7 @@ final class UpdateController {
 
     /** Deletes the file and the DownloadManager record, then tells the user. */
     private void reject(Context app, UpdateLogic.Verdict verdict) {
+        Log.w(TAG, "verify: REJECTED (" + verdict + "), file deleted");
         discard(app);
         int res = verdict == UpdateLogic.Verdict.NOT_NEWER
                 ? R.string.update_error_not_newer : R.string.update_error_rejected;

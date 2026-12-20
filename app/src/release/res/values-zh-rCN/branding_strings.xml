@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fg_notification_channel_name">NB AutoConnect 服务</string>
+    <string name="session_notification_expiring_title">NB AutoConnect 会话即将过期</string>
+    <string name="session_notification_expired_title">NB AutoConnect 会话已过期</string>
+    <string name="auto_connect_consent_notification_text">NB AutoConnect 需要 VPN 权限才能自动连接。请打开应用并点按连接按钮以显示权限请求。</string>
+</resources>

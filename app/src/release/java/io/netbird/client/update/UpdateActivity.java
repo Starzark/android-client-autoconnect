@@ -2,7 +2,6 @@ package io.netbird.client.update;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -14,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.IntentCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -122,20 +120,10 @@ public class UpdateActivity extends AppCompatActivity implements UpdateControlle
     }
 
     /**
-     * Acts on what opened the screen: an installer result, or the notification's Update action.
+     * Acts on what opened the screen: the notification's Update action starts the download at once.
      */
     private void handleIntent(Intent intent) {
-        if (UpdateInstaller.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
-            int code = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-            if (code == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent.class);
-                if (confirm != null) startActivity(confirm);
-            } else {
-                controller.onInstallResult(code, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE),
-                        code == PackageInstaller.STATUS_FAILURE_ABORTED);
-            }
-        } else if (intent.getBooleanExtra(EXTRA_AUTO_START, false)
-                && controller.state() == UpdateController.State.AVAILABLE) {
+        if (intent.getBooleanExtra(EXTRA_AUTO_START, false) && controller.state() == UpdateController.State.AVAILABLE) {
             intent.removeExtra(EXTRA_AUTO_START);
             controller.download(this);
         }
