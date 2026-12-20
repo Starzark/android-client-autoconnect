@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Frissítések keresése</string>
+    <string name="update_current_version">Telepített verzió: %1$s</string>
+    <string name="update_checking">Frissítések keresése…</string>
+    <string name="update_up_to_date">Naprakész vagy.</string>
+    <string name="update_available">Frissítés érhető el: %1$s</string>
+    <string name="update_download_size">Letöltési méret: %1$d MB</string>
+    <string name="update_action_update">Frissítés</string>
+    <string name="update_action_retry">Újra</string>
+    <string name="update_action_check">Keresés most</string>
+    <string name="update_action_install">Telepítés</string>
+    <string name="update_downloading">%1$s letöltése… %2$d%%</string>
+    <string name="update_verifying">A letöltött fájl ellenőrzése…</string>
+    <string name="update_ready">Telepítésre kész: %1$s</string>
+    <string name="update_installing">Átadás az Android telepítőnek…</string>
+    <string name="update_auto_check">Frissítések automatikus keresése</string>
+    <string name="update_error_network">Nem sikerült letölteni a GitHubról. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="update_error_rejected">A letöltött fájl nem ez az alkalmazás, vagy nem ugyanazzal a kulccsal van aláírva. Törlődött, és semmi nem települt.</string>
+    <string name="update_error_not_newer">A letöltött fájl nem újabb a telepített verziónál. Törlődött, és semmi nem települt.</string>
+    <string name="update_error_install">A telepítés sikertelen: %1$s</string>
+    <string name="update_permission_title">Frissítések telepítésének engedélyezése</string>
+    <string name="update_permission_message">Frissítés telepítéséhez az Androidnak engedélyre van szüksége, hogy ez az alkalmazás alkalmazásokat telepíthessen. A következő képernyőn kapcsold be az „Engedélyezés erről a forrásról” beállítást, majd gyere vissza.</string>
+    <string name="update_permission_continue">Tovább</string>
+    <string name="update_cancel">Mégse</string>
+    <string name="update_notification_channel">Alkalmazásfrissítések</string>
+    <string name="update_notification_title">Frissítés érhető el: %1$s</string>
+    <string name="update_notification_text">Koppints a Frissítésre a letöltéshez.</string>
+    <string name="update_notification_rejected_title">Frissítés elutasítva</string>
+    <string name="update_footer">A frissítések a projekt GitHub-kiadásaiból származnak. Minden fájlt az alkalmazás aláírási tanúsítványával vet össze a rendszer, mielőtt telepíthető lenne. A frissítés telepítése újraindítja az alkalmazást, és megszakítja a VPN-kapcsolatot.</string>
+</resources>

@@ -17,6 +17,8 @@ This repository is a standalone copy of `netbirdio/android-client`, not a GitHub
 | 2026-09-19 | Auto-connect feature (connect or disconnect by Wi-Fi network or cellular), by rehti02, from [netbirdio/android-client#274](https://github.com/netbirdio/android-client/pull/274). |
 | 2026-12-09 to 2026-12-19 | Merged with upstream `main`; review fixes, manual-override and pause behaviour, status and Resume action, MDM `disableAutoConnect`. See [netbirdio/android-client#312](https://github.com/netbirdio/android-client/pull/312). |
 | 2026-12-20 | Release setup: own application ID, app name and launcher icon, `AD_ID` permission removed, GitHub release workflow, README and this notice. |
+| 2026-12-20 | `build-android-lib.sh`: the wireguard socket directory follows `NETBIRD_APPLICATION_ID` instead of being fixed to `io.netbird.client`. |
+| 2026-12-20 | In-app updater from GitHub Releases, release builds only (`app/src/release`), plus one dependency line in `app/build.gradle.kts`. |
 
 The full history is in the git log.
 

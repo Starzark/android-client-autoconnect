@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Проверить обновления</string>
+    <string name="update_current_version">Установленная версия: %1$s</string>
+    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_up_to_date">У вас последняя версия.</string>
+    <string name="update_available">Доступно обновление: %1$s</string>
+    <string name="update_download_size">Размер загрузки: %1$d МБ</string>
+    <string name="update_action_update">Обновить</string>
+    <string name="update_action_retry">Повторить</string>
+    <string name="update_action_check">Проверить сейчас</string>
+    <string name="update_action_install">Установить</string>
+    <string name="update_downloading">Загрузка %1$s… %2$d%%</string>
+    <string name="update_verifying">Проверка загруженного файла…</string>
+    <string name="update_ready">Готово к установке: %1$s</string>
+    <string name="update_installing">Передача установщику Android…</string>
+    <string name="update_auto_check">Проверять обновления автоматически</string>
+    <string name="update_error_network">Не удалось загрузить с GitHub. Проверьте подключение и повторите попытку.</string>
+    <string name="update_error_rejected">Загруженный файл не является этим приложением или подписан другим ключом. Он удалён, ничего не установлено.</string>
+    <string name="update_error_not_newer">Загруженный файл не новее установленной версии. Он удалён, ничего не установлено.</string>
+    <string name="update_error_install">Не удалось установить: %1$s</string>
+    <string name="update_permission_title">Разрешить установку обновлений</string>
+    <string name="update_permission_message">Чтобы установить обновление, Android должен разрешить этому приложению устанавливать приложения. На следующем экране включите «Разрешить из этого источника» и вернитесь.</string>
+    <string name="update_permission_continue">Продолжить</string>
+    <string name="update_cancel">Отмена</string>
+    <string name="update_notification_channel">Обновления приложения</string>
+    <string name="update_notification_title">Доступно обновление: %1$s</string>
+    <string name="update_notification_text">Нажмите «Обновить», чтобы загрузить его.</string>
+    <string name="update_notification_rejected_title">Обновление отклонено</string>
+    <string name="update_footer">Обновления берутся из релизов этого проекта на GitHub. Каждый файл сверяется с сертификатом подписи этого приложения, прежде чем его можно установить. При установке обновления приложение перезапускается и VPN-соединение разрывается.</string>
+</resources>

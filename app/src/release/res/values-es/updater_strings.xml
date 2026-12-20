@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Buscar actualizaciones</string>
+    <string name="update_current_version">Versión instalada: %1$s</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_up_to_date">Estás al día.</string>
+    <string name="update_available">Actualización disponible: %1$s</string>
+    <string name="update_download_size">Tamaño de descarga: %1$d MB</string>
+    <string name="update_action_update">Actualizar</string>
+    <string name="update_action_retry">Reintentar</string>
+    <string name="update_action_check">Comprobar ahora</string>
+    <string name="update_action_install">Instalar</string>
+    <string name="update_downloading">Descargando %1$s… %2$d%%</string>
+    <string name="update_verifying">Comprobando el archivo descargado…</string>
+    <string name="update_ready">Listo para instalar: %1$s</string>
+    <string name="update_installing">Pasando al instalador de Android…</string>
+    <string name="update_auto_check">Buscar actualizaciones automáticamente</string>
+    <string name="update_error_network">No se pudo descargar desde GitHub. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="update_error_rejected">El archivo descargado no es esta app o no está firmado con la misma clave. Se eliminó y no se instaló nada.</string>
+    <string name="update_error_not_newer">El archivo descargado no es más reciente que la versión instalada. Se eliminó y no se instaló nada.</string>
+    <string name="update_error_install">Error de instalación: %1$s</string>
+    <string name="update_permission_title">Permitir la instalación de actualizaciones</string>
+    <string name="update_permission_message">Para instalar una actualización, Android necesita tu permiso para que esta app instale aplicaciones. En la siguiente pantalla, activa «Permitir desde esta fuente» y vuelve.</string>
+    <string name="update_permission_continue">Continuar</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_notification_channel">Actualizaciones de la app</string>
+    <string name="update_notification_title">Actualización disponible: %1$s</string>
+    <string name="update_notification_text">Toca Actualizar para descargarla.</string>
+    <string name="update_notification_rejected_title">Actualización rechazada</string>
+    <string name="update_footer">Las actualizaciones proceden de las versiones de GitHub de este proyecto. Cada archivo se comprueba con el certificado de firma de esta app antes de poder instalarse. Al instalar una actualización, la app se reinicia y se corta la conexión VPN.</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Procurar atualizações</string>
+    <string name="update_current_version">Versão instalada: %1$s</string>
+    <string name="update_checking">A procurar atualizações…</string>
+    <string name="update_up_to_date">Está tudo atualizado.</string>
+    <string name="update_available">Atualização disponível: %1$s</string>
+    <string name="update_download_size">Tamanho da transferência: %1$d MB</string>
+    <string name="update_action_update">Atualizar</string>
+    <string name="update_action_retry">Tentar novamente</string>
+    <string name="update_action_check">Verificar agora</string>
+    <string name="update_action_install">Instalar</string>
+    <string name="update_downloading">A transferir %1$s… %2$d%%</string>
+    <string name="update_verifying">A verificar o ficheiro transferido…</string>
+    <string name="update_ready">Pronto para instalar: %1$s</string>
+    <string name="update_installing">A passar para o instalador do Android…</string>
+    <string name="update_auto_check">Procurar atualizações automaticamente</string>
+    <string name="update_error_network">Não foi possível transferir do GitHub. Verifique a ligação e tente novamente.</string>
+    <string name="update_error_rejected">O ficheiro transferido não é esta aplicação ou não está assinado com a mesma chave. Foi eliminado e nada foi instalado.</string>
+    <string name="update_error_not_newer">O ficheiro transferido não é mais recente do que a versão instalada. Foi eliminado e nada foi instalado.</string>
+    <string name="update_error_install">A instalação falhou: %1$s</string>
+    <string name="update_permission_title">Permitir a instalação de atualizações</string>
+    <string name="update_permission_message">Para instalar uma atualização, o Android precisa da sua permissão para esta aplicação instalar aplicações. No ecrã seguinte, ative «Permitir desta origem» e volte.</string>
+    <string name="update_permission_continue">Continuar</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_notification_channel">Atualizações da aplicação</string>
+    <string name="update_notification_title">Atualização disponível: %1$s</string>
+    <string name="update_notification_text">Toque em Atualizar para a transferir.</string>
+    <string name="update_notification_rejected_title">Atualização rejeitada</string>
+    <string name="update_footer">As atualizações vêm das versões do GitHub deste projeto. Cada ficheiro é comparado com o certificado de assinatura desta aplicação antes de poder ser instalado. Instalar uma atualização reinicia a aplicação e termina a ligação VPN.</string>
+</resources>

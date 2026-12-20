@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Rechercher des mises à jour</string>
+    <string name="update_current_version">Version installée : %1$s</string>
+    <string name="update_checking">Recherche de mises à jour…</string>
+    <string name="update_up_to_date">Vous êtes à jour.</string>
+    <string name="update_available">Mise à jour disponible : %1$s</string>
+    <string name="update_download_size">Taille du téléchargement : %1$d Mo</string>
+    <string name="update_action_update">Mettre à jour</string>
+    <string name="update_action_retry">Réessayer</string>
+    <string name="update_action_check">Vérifier maintenant</string>
+    <string name="update_action_install">Installer</string>
+    <string name="update_downloading">Téléchargement de %1$s… %2$d%%</string>
+    <string name="update_verifying">Vérification du fichier téléchargé…</string>
+    <string name="update_ready">Prêt à installer : %1$s</string>
+    <string name="update_installing">Transmission à l\'installeur Android…</string>
+    <string name="update_auto_check">Rechercher automatiquement les mises à jour</string>
+    <string name="update_error_network">Impossible de télécharger depuis GitHub. Vérifiez votre connexion et réessayez.</string>
+    <string name="update_error_rejected">Le fichier téléchargé n\'est pas cette application ou n\'est pas signé avec la même clé. Il a été supprimé et rien n\'a été installé.</string>
+    <string name="update_error_not_newer">Le fichier téléchargé n\'est pas plus récent que la version installée. Il a été supprimé et rien n\'a été installé.</string>
+    <string name="update_error_install">Échec de l\'installation : %1$s</string>
+    <string name="update_permission_title">Autoriser l\'installation des mises à jour</string>
+    <string name="update_permission_message">Pour installer une mise à jour, Android doit autoriser cette application à installer des applications. Sur l\'écran suivant, activez « Autoriser depuis cette source », puis revenez.</string>
+    <string name="update_permission_continue">Continuer</string>
+    <string name="update_cancel">Annuler</string>
+    <string name="update_notification_channel">Mises à jour de l\'application</string>
+    <string name="update_notification_title">Mise à jour disponible : %1$s</string>
+    <string name="update_notification_text">Appuyez sur Mettre à jour pour la télécharger.</string>
+    <string name="update_notification_rejected_title">Mise à jour rejetée</string>
+    <string name="update_footer">Les mises à jour proviennent des versions GitHub de ce projet. Chaque fichier est comparé au certificat de signature de cette application avant de pouvoir être installé. L\'installation d\'une mise à jour redémarre l\'application et coupe la connexion VPN.</string>
+</resources>
