@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_unofficial">NetBird Android クライアントの非公式ビルドです。NetBird GmbH とは無関係で、同社の承認も受けていません。</string>
+    <string name="about_license"><u>ライセンス (GPLv3)</u></string>
+    <string name="about_source"><u>ソースコード</u></string>
+    <string name="about_privacy_poliy"><u>NetBird プライバシーポリシー (NetBird Cloud 用)</u></string>
+    <string name="about_rights">© NetBird GmbH (オリジナルのクライアント) · 変更部分 © Starzark</string>
+</resources>

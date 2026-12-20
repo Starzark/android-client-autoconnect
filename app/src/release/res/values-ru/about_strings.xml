@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_unofficial">Неофициальная сборка клиента NetBird для Android. Не связана с NetBird GmbH и не одобрена ею.</string>
+    <string name="about_license"><u>Лицензия (GPLv3)</u></string>
+    <string name="about_source"><u>Исходный код</u></string>
+    <string name="about_privacy_poliy"><u>Политика конфиденциальности NetBird (для NetBird Cloud)</u></string>
+    <string name="about_rights">© NetBird GmbH (оригинальный клиент) · Изменения © Starzark</string>
+</resources>

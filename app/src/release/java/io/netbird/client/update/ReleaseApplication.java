@@ -5,6 +5,7 @@ import android.app.Application;
 import android.os.Bundle;
 
 import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 
 import io.netbird.client.MyApplication;
 
@@ -23,8 +24,9 @@ public class ReleaseApplication extends MyApplication {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
                 if (activity instanceof FragmentActivity) {
-                    ((FragmentActivity) activity).getSupportFragmentManager()
-                            .registerFragmentLifecycleCallbacks(new SettingsRow(), true);
+                    FragmentManager fm = ((FragmentActivity) activity).getSupportFragmentManager();
+                    fm.registerFragmentLifecycleCallbacks(new SettingsRow(), true);
+                    fm.registerFragmentLifecycleCallbacks(new AboutLinks(), true);
                 }
             }
 
