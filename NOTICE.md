@@ -19,6 +19,7 @@ This repository is a standalone copy of `netbirdio/android-client`, not a GitHub
 | 2026-12-20 | Release setup: own application ID, app name and launcher icon, `AD_ID` permission removed, GitHub release workflow, README and this notice. |
 | 2026-12-20 | `build-android-lib.sh`: the wireguard socket directory follows `NETBIRD_APPLICATION_ID` instead of being fixed to `io.netbird.client`. |
 | 2026-12-20 | In-app updater from GitHub Releases, release builds only (`app/src/release`), plus one dependency line in `app/build.gradle.kts`. |
+| 2026-12-20 | Release branding (`app/src/release`): app, notification and channel names read "NB AutoConnect" instead of "NetBird"; new orange launcher, notification and banner icons; updater logging (`NBUpdater`) and install-status handling. |
 
 The full history is in the git log.
 

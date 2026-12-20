@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fg_notification_channel_name">Служба NB AutoConnect</string>
+    <string name="session_notification_expiring_title">Сеанс NB AutoConnect скоро истечёт</string>
+    <string name="session_notification_expired_title">Сеанс NB AutoConnect истёк</string>
+    <string name="auto_connect_consent_notification_text">Для автоматического подключения NB AutoConnect требуется разрешение VPN. Откройте приложение и нажмите кнопку подключения, чтобы увидеть запрос разрешения.</string>
+</resources>

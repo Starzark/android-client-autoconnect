@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Release builds are NB AutoConnect: the name shown in notifications, channels and the quick-settings tile. -->
+    <string name="service_name" translatable="false">NB AutoConnect</string>
+    <string name="quick_settings_tile_label" translatable="false">NB AutoConnect</string>
+    <string name="fg_notification_channel_name">NB AutoConnect service</string>
+    <string name="session_notification_expiring_title">NB AutoConnect session expiring</string>
+    <string name="session_notification_expired_title">NB AutoConnect session expired</string>
+    <string name="auto_connect_consent_notification_text">NB AutoConnect needs VPN permission to auto-connect. Open the app and tap the connect button to see the permission prompt.</string>
+</resources>

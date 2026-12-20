@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fg_notification_channel_name">Serviço NB AutoConnect</string>
+    <string name="session_notification_expiring_title">A sessão do NB AutoConnect está expirando</string>
+    <string name="session_notification_expired_title">Sessão do NB AutoConnect expirada</string>
+    <string name="auto_connect_consent_notification_text">O NB AutoConnect precisa da permissão de VPN para conectar automaticamente. Abra o app e toque no botão de conexão para ver a solicitação de permissão.</string>
+</resources>

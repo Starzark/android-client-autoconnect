@@ -4,14 +4,14 @@
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
-    <path android:fillColor="#0F766E" android:pathData="M0,0h320v180h-320z" />
-    <group android:translateX="106" android:translateY="36">
+    <path android:fillColor="#F58431" android:pathData="M0,0h320v180h-320z" />
+    <group android:translateX="79" android:translateY="9" android:scaleX="1.5" android:scaleY="1.5">
     <path
-        android:pathData="M54,32a22,22 0 1,0 0.01,0z"
+        android:pathData="M54,28a26,26 0 1,0 0.01,0z"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="5" />
+        android:strokeWidth="6" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M58,36L46,56L53,56L50,72L63,50L56,50Z" />
+        android:pathData="M60,34L46,57L54,57L49,74L64,51L55,51z" />
     </group>
 </vector>

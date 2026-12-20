@@ -67,6 +67,25 @@ final class UpdateNotifier {
     }
 
     /**
+     * Offers the system's install confirmation as a notification, for when the update screen was left
+     * while the installer was preparing.
+     *
+     * @param context any context
+     * @param tag the release tag
+     * @param confirm the system's confirmation screen
+     */
+    static void notifyConfirm(Context context, String tag, Intent confirm) {
+        if (!canNotify(context)) return;
+        PendingIntent open = PendingIntent.getActivity(context, 3, confirm,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder b = builder(context)
+                .setContentTitle(context.getString(R.string.update_notification_ready_title, tag))
+                .setContentText(context.getString(R.string.update_notification_ready_text))
+                .setContentIntent(open);
+        NotificationManagerCompat.from(context).notify(ID_READY, b.build());
+    }
+
+    /**
      * Tells the user a downloaded file was deleted instead of installed.
      *
      * @param context any context

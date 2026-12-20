@@ -21,6 +21,11 @@
             android:launchMode="singleTop"
             android:theme="@style/Theme.NetBird" />
 
+        <!-- Results of the install session; it has no screen and the system fills in the extras. -->
+        <receiver
+            android:name="io.netbird.client.update.UpdateInstallReceiver"
+            android:exported="false" />
+
         <!-- The DownloadManager sends this from its own process, so the receiver has to be exported. -->
         <receiver
             android:name="io.netbird.client.update.UpdateDownloadReceiver"

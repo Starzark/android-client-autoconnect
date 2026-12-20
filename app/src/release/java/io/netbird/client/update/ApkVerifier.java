@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.content.pm.SigningInfo;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.core.content.pm.PackageInfoCompat;
 
@@ -41,10 +42,20 @@ final class ApkVerifier {
         try {
             PackageInfo own = pm.getPackageInfo(context.getPackageName(), flags);
             PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(), flags);
-            if (archive == null) return UpdateLogic.Verdict.WRONG_PACKAGE;
-            return UpdateLogic.verifyArchive(
-                    own.packageName, certificates(own), PackageInfoCompat.getLongVersionCode(own),
-                    archive.packageName, certificates(archive), PackageInfoCompat.getLongVersionCode(archive));
+            if (archive == null) {
+                Log.w("NBUpdater", "verify: the file is not a readable APK");
+                return UpdateLogic.Verdict.WRONG_PACKAGE;
+            }
+            Set<String> ownCerts = certificates(own);
+            Set<String> archiveCerts = certificates(archive);
+            long ownCode = PackageInfoCompat.getLongVersionCode(own);
+            long archiveCode = PackageInfoCompat.getLongVersionCode(archive);
+            UpdateLogic.Verdict verdict = UpdateLogic.verifyArchive(
+                    own.packageName, ownCerts, ownCode, archive.packageName, archiveCerts, archiveCode);
+            Log.d("NBUpdater", "verify: package " + own.packageName + " vs " + archive.packageName
+                    + ", certs match=" + ownCerts.equals(archiveCerts) + " (" + ownCerts.size() + "/" + archiveCerts.size()
+                    + "), versionCode " + ownCode + " -> " + archiveCode + ", verdict=" + verdict);
+            return verdict;
         } catch (PackageManager.NameNotFoundException | NoSuchAlgorithmException e) {
             return UpdateLogic.Verdict.WRONG_PACKAGE;
         }

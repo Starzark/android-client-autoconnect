@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fg_notification_channel_name">Служба NB AutoConnect</string>
+    <string name="session_notification_expiring_title">Завершується сесія NB AutoConnect</string>
+    <string name="session_notification_expired_title">Сесія NB AutoConnect закінчилася</string>
+</resources>
